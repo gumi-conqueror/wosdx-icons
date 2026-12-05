@@ -116,28 +116,6 @@ def keyboard(c):
     c.put(rect(sx0, sy, sx1, sy + sh - 1), key)
 
 
-def gamepad(c):
-    n = c.n
-    s = n / 16
-    body = polygon([(x * s, y * s) for x, y in [(3, 5), (13, 5), (15, 11), (14, 13), (11, 13),
-                                                (10, 10.5), (6, 10.5), (5, 13), (2, 13),
-                                                (1, 11)]])
-    grey = Tone(hex_color("#7C818C"), light=hex_color("#AEB3BC"), dark=hex_color("#555A63"),
-                line=hex_color("#1A1C20"))
-    c.part(body, grey)
-    pad = hex_color("#1F2126")
-    px, py = pick(n, (4, 7), (6, 10), (8, 14))
-    arm = pick(n, 1, 1, 2)
-    w = pick(n, 1, 2, 2)
-    c.put(rect(px - arm, py, px + w - 1 + arm, py + w - 1) | rect(px, py - arm, px + w - 1,
-                                                                 py + w - 1 + arm), pad)
-    bx, by = pick(n, (11, 7), (16, 10), (22, 14))
-    d = pick(n, 1, 2, 3)
-    for (dx, dy), color in (((0, -1), BANDS[2]), ((1, 0), hex_color("#5B8CFF")),
-                            ((0, 1), BANDS[1]), ((-1, 0), brand.AMBER)):
-        c.put(rect(bx + dx * d, by + dy * d, bx + dx * d + w - 1, by + dy * d + w - 1), color)
-
-
 def wave(c):
     """The audio of a track: a cassette."""
     n = c.n
@@ -355,7 +333,6 @@ ICONS = {
     "stop": stop,
     "globe": globe,
     "keyboard": keyboard,
-    "gamepad": gamepad,
     "wave": wave,
     "cuts": cuts,
     "detect": detect,

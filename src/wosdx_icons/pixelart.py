@@ -113,12 +113,15 @@ NEIGHBORS_8 = NEIGHBORS_4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))
 
 
 class Canvas:
-    def __init__(self, n):
-        self.n = n
+    """A grid of width x height pixels. n is the width, which is also the size of a square icon."""
+
+    def __init__(self, width, height=None):
+        self.n = width
+        self.height = height or width
         self.px = {}
 
     def inside(self, p):
-        return 0 <= p[0] < self.n and 0 <= p[1] < self.n
+        return 0 <= p[0] < self.n and 0 <= p[1] < self.height
 
     def put(self, pixels, color):
         for p in pixels:
@@ -141,7 +144,7 @@ class Canvas:
                       if (x + 1, y) not in pixels or (x, y + 1) not in pixels}, tone.dark)
 
     def image(self):
-        img = Image.new("RGBA", (self.n, self.n), (0, 0, 0, 0))
+        img = Image.new("RGBA", (self.n, self.height), (0, 0, 0, 0))
         for (x, y), color in self.px.items():
             img.putpixel((x, y), color + (255,))
         return img
