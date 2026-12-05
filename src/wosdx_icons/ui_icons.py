@@ -1,15 +1,12 @@
 # The retro interface icons. Each function draws one icon of the core repository, named as in
 # src/ui/AppIcon.vue there, at 16, 24 and 32 pixels: the 1x, 1.5x and 2x frames of a 16 CSS pixel
-# icon. The colors are those of the app icon (app/brand.py) and of the timeline bands in the core
+# icon. The colors are those of the app icon (brand.py) and of the timeline bands in the core
 # repository (src/ui/palette.ts).
 import math
-import os
-import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
-import brand  # noqa: E402
-from pixelart import (BLACK, WHITE, Canvas, Tone, disc, ellipse, hex_color, line, mix, polygon,  # noqa: E402
-                      rect, round_rect, thick, triangle_right)
+from . import brand
+from .pixelart import (BLACK, WHITE, Canvas, Tone, disc, ellipse, hex_color, line, mix, polygon, rect,
+                       round_rect, thick, triangle_right)
 
 SIZES = (16, 24, 32)
 

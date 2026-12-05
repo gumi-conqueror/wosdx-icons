@@ -1,17 +1,13 @@
 # Make the icon files from the renders. The large sizes are scaled down from the large render;
 # the pixel sizes (brand.PIXEL) are the pixel-aligned renders. Sizes with room get a soft shadow.
 # The pictures of the empty device (brand.EMPTY_SIZES) are made in the same way.
-# Usage: python pack_icons.py [render folder] [icon folder] [picture folder]
-#   The render folder must contain render_large.png, render_<N>.png and render_<N>_empty.png
-#   from app/build_scene.py.
+# The render folder must contain render_large.png, render_<N>.png and render_<N>_empty.png from
+# build_scene.py.
 import os
-import sys
 
 from PIL import Image, ImageChops, ImageFilter
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "app"))
-import brand  # noqa: E402
+from . import brand
 
 LARGE = (1024, 512, 256, 128)
 ICO = (256, 64, 48, 32, 24, 16)
@@ -79,9 +75,3 @@ def main(src_dir, out_dir, picture_dir):
     for n in brand.EMPTY_SIZES:
         pixel(src_dir, n, "_empty").save(os.path.join(picture_dir, f"empty-{n}.png"))
     print("pictures", picture_dir, brand.EMPTY_SIZES)
-
-
-if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "build", "app"),
-         sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "app", "icon"),
-         sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, "app", "picture"))

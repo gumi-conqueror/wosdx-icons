@@ -1,7 +1,7 @@
 # The woslicer app icon in a retro skeuomorphic style: a waveform device with a plastic shell in
 # the face color of the classic theme and a dark navy screen that shows the brand waveform.
-# Usage (from the repository root):
-#   blender -b --factory-startup -P app/build_scene.py -- [--px N [--empty]] [--res N] [--samples N] [out.png]
+# Blender runs this file; build_app.py starts it:
+#   blender -b --factory-startup -P build_scene.py -- [--px N [--empty]] [--res N] [--samples N] [out.png]
 #   Without --px: the large render, 2048 pixels by default, with build/app/screen.png.
 #   With --px N: the N pixel icon (N in BODY_PX). The screen edges fall on pixel edges, so each
 #   pixel of build/app/screen_<N>px.png becomes exactly one icon pixel.
@@ -9,16 +9,16 @@
 import math
 import os
 import sys
+from pathlib import Path
 
 import bmesh
 import bpy
 from mathutils import Vector
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import brand  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # Blender has its own Python.
+from wosdx_icons import BUILD, brand  # noqa: E402
 
-BUILD = os.path.normpath(os.path.join(HERE, "..", "build", "app"))
+WORK = BUILD / "app"
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
@@ -31,13 +31,18 @@ def take(flag, default):
     return value
 
 
+def flag(name):
+    if name not in argv:
+        return False
+    argv.remove(name)
+    return True
+
+
 PX = take("--px", 0)
-EMPTY = "_empty" if "--empty" in argv else ""
-if EMPTY:
-    argv.remove("--empty")
+EMPTY = "_empty" if flag("--empty") else ""
 RES = PX or take("--res", 2048)
 SAMPLES = take("--samples", 1024 if PX else 256)
-OUT = os.path.abspath(argv[0]) if argv else os.path.join(BUILD, f"render_{PX or 'large'}{EMPTY}.png")
+OUT = os.path.abspath(argv[0]) if argv else str(WORK / f"render_{PX or 'large'}{EMPTY}.png")
 ELEV = math.radians(14)  # The camera looks down a little, so the top of the shell shows.
 GLASS_W = 1.60  # Width of the screen glass: the world scale that all sizes share.
 
@@ -120,7 +125,7 @@ M = dict(
 )
 screen, b = material("screen")
 tex = screen.node_tree.nodes.new("ShaderNodeTexImage")
-tex.image = bpy.data.images.load(os.path.join(BUILD, f"screen_{PX}px{EMPTY}.png" if PX else "screen.png"))
+tex.image = bpy.data.images.load(str(WORK / (f"screen_{PX}px{EMPTY}.png" if PX else "screen.png")))
 tex.interpolation = "Closest" if PX else "Cubic"
 b.inputs["Base Color"].default_value = (0, 0, 0, 1)
 screen.node_tree.links.new(tex.outputs["Color"], b.inputs["Emission Color"])

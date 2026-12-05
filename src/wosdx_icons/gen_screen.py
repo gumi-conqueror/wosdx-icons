@@ -1,18 +1,14 @@
 # Make the screen textures: the brand waveform (teal bars and the amber slice marker) lit on a
 # dark navy screen.
-# Usage: python app/gen_screen.py [output folder]
 #   screen.png        For the large sizes, 1024 x 768: grid, zero line, glow and a glass glare.
 #   screen_<N>px.png  For the N pixel icons (N in brand.PIXEL), drawn pixel by pixel: one texture
 #                     pixel becomes one icon pixel.
 #   screen_<N>px_empty.png  For the empty device (N in brand.EMPTY_SIZES): only a flat line.
 import os
-import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import brand  # noqa: E402
+from . import brand
 
 W, H, SS = 1024, 768, 2  # Texture size and supersampling factor.
 K = 0.74 * H * SS / 96  # Brand units to supersampled pixels: the marker (96 units) fills 74 % of the height.
@@ -110,7 +106,3 @@ def main(out):
     for n in brand.EMPTY_SIZES:
         empty_screen(brand.PIXEL[n]).save(os.path.join(out, f"screen_{n}px_empty.png"))
     print("screens", out)
-
-
-if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "build", "app"))
