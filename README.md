@@ -75,3 +75,9 @@ In `src/wosdx_icons/`:
 - `ui_icons.py`: the drawing of each interface icon at each size.
 - `build_ui.py`: the command `build-ui`.
 
+## License
+
+The code is under the MIT License: see [LICENSE](LICENSE). The images in `images/` are under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0): see
+[LICENSE-IMAGES](LICENSE-IMAGES). Credit them as "wosdx-icons, copyright (c) 2026 woslicer-dx
+contributors, CC BY 4.0", with a link to this repository.
