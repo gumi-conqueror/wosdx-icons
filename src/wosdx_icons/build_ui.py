@@ -1,12 +1,14 @@
 # The retro interface icons and pictures. `build-ui` writes images/icons/<name>-<N>.png for
-# N = 16, 24 and 32, images/controls/<name>-<N>.png for N = 24, 36 and 48, the frames of the
-# pictures of ui_pictures.py, and the preview sheets in build/ui/.
+# N = 16, 24 and 32, images/controls/<name>-<N>.png for N = 24, 36 and 48, the YuanCon images of
+# ui_yuancon.py in images/yuancon/, the frames of the pictures of ui_pictures.py, and the preview
+# sheets in build/ui/.
 from PIL import Image
 
-from . import BUILD, IMAGES, ui_controls, ui_icons, ui_pictures
+from . import BUILD, IMAGES, ui_controls, ui_icons, ui_pictures, ui_yuancon
 
 ICON = IMAGES / "icons"
 CONTROL = IMAGES / "controls"
+YUANCON = IMAGES / "yuancon"
 DEVICE = IMAGES / "devices"
 PICTURE = IMAGES / "pictures"
 WORK = BUILD / "ui"
@@ -77,7 +79,7 @@ def picture_sheets(rows, zoom_path, native_path, high=192, scale=2):
 
 
 def main():
-    for folder in (ICON, CONTROL, DEVICE, PICTURE, WORK):
+    for folder in (ICON, CONTROL, YUANCON, DEVICE, PICTURE, WORK):
         folder.mkdir(parents=True, exist_ok=True)
     names = list(ui_icons.ICONS)
     for name in names:
@@ -93,6 +95,29 @@ def main():
             ui_controls.draw(name, n).save(CONTROL / f"{name}-{n}.png")
     zoom_sheet(controls, WORK / "controls-zoom.png", CONTROL, ui_controls.SIZES, per_row=4)
     native_sheet(controls, WORK / "controls-native.png", CONTROL, ui_controls.SIZES, per_row=2)
+    # The turntable icons are square; the layers of the YuanCon picture have a width and a height
+    # in their names. The sheets show the picture with all its layers.
+    turntables = list(ui_yuancon.CONTROLS)
+    for name in turntables:
+        for n in ui_yuancon.SIZES:
+            ui_yuancon.draw(name, n).save(YUANCON / f"{name}-{n}.png")
+    zoom_sheet(turntables, WORK / "yuancon-zoom.png", YUANCON, ui_yuancon.SIZES, per_row=2)
+    native_sheet(turntables, WORK / "yuancon-native.png", YUANCON, ui_yuancon.SIZES, per_row=2)
+    layers = ui_yuancon.layers()
+    for name, frames in layers.items():
+        for frame in frames:
+            frame.save(YUANCON / f"{name}-{frame.width}x{frame.height}.png")
+    stacks = [[], [], []]
+    for i, base in enumerate(layers["yuancon"]):
+        stacks[0].append(base)
+        for stack, parts in ((stacks[1], ["key0", "key2", "key4", "key6", "positive"]),
+                             (stacks[2], ["key1", "key3", "key5", "negative"])):
+            frame = base.copy()
+            for part in parts:
+                frame.alpha_composite(layers[f"yuancon-{part}"][i])
+            stack.append(frame)
+    picture_sheets(stacks, WORK / "yuancon-picture-zoom.png", WORK / "yuancon-picture-native.png",
+                   high=384, scale=1)
     # The device pictures have a width and a height in their names; the other pictures are square.
     rows = []
     for name, picture in ui_pictures.DEVICES.items():
@@ -104,5 +129,5 @@ def main():
         for frame in rows[-1]:
             frame.save(PICTURE / f"{name}-{frame.width}.png")
     picture_sheets(rows, WORK / "pictures-zoom.png", WORK / "pictures-native.png")
-    print("wrote", len(names), "icons,", len(controls), "controller icons and", len(rows),
-          "pictures to", IMAGES)
+    print("wrote", len(names), "icons,", len(controls), "controller icons,",
+          len(turntables) + len(layers), "YuanCon images and", len(rows), "pictures to", IMAGES)

@@ -150,7 +150,8 @@ def yuancon(c):
     c.put(front, FRONT.base)
     c.put({(x, y) for x, y in front if y == f0}, FRONT.light)
     c.put({(x, y) for x, y in front if y == f1}, FRONT.dark)
-    # The turntable at an angle: the LED ring, the metal rim, then the black platter.
+    # The turntable at an angle: the LED ring, the metal rim, then the black platter with its
+    # white center.
     cx, cy, rx, ry = p["deck"]
     led, rim = p["rings"]
     c.put(ellipse(cx, cy, rx, ry), LED)
@@ -160,9 +161,9 @@ def yuancon(c):
     platter = ellipse(cx, cy, rx - led - rim, ry - led - rim * 0.8)
     c.put(platter, PLATTER)
     if small:
-        c.put({(int(cx), int(cy))}, RIM.dark)
+        c.put({(int(cx), int(cy))}, KEY_WHITE.base)
     else:
-        c.put(ellipse(cx, cy, (rx - led - rim) * 0.32, (ry - led - rim) * 0.32), RIM.dark)
+        c.put(ellipse(cx, cy, (rx - led - rim) * 0.32, (ry - led - rim) * 0.32), KEY_WHITE.base)
         c.put(ellipse(cx - rx * 0.3, cy - ry * 0.35, rx * 0.16, ry * 0.12) & platter, PLATTER_GLINT)
     # The key plate: its dark print, the function buttons, the LED strip, then three black keys
     # above four white keys.

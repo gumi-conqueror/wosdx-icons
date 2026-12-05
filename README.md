@@ -11,6 +11,9 @@ The retro icons of [woslicer-dx](https://github.com/gumi-conqueror/woslicer-dx):
 - The controller icons: pixel art of each button and stick motion of an Xbox style controller,
   seen from above the front. The core repository shows them in place of its controller icons
   while the retro icon is on.
+- The YuanCon icons: the turntable with the arrow of each turntable direction, and the YuanCon
+  with its seven numbered keys, in layers that light up the keys. The core repository shows them
+  in place of its YuanCon drawings while the retro icon is on.
 - The interface pictures: larger pixel art in the same style. The game controller and the YuanCon
   of the status bar are seen from above the front, so that their depth shows. The warning is the
   warning of the message boxes.
@@ -69,6 +72,14 @@ It writes:
   `src/input/gamepad.ts` in the core repository. After a change, copy all the frames to
   `src/input/retro-controls/` there; its test `scripts/retro-icons.test.mjs` checks the names and
   sizes.
+- `images/yuancon/`: the YuanCon images. `<name>-<N>.png` are the frames of the turntable icons for
+  N = 24, 36 and 48, the 1x, 1.5x and 2x frames of a 24 CSS pixel icon; each name is a turntable
+  direction of `src/input/yuancon/protocol.ts` in the core repository. `<layer>-<W>x<H>.png` are
+  the frames of the layers of the YuanCon picture at 1x, 1.5x and 2x: `yuancon` is the controller,
+  `yuancon-key0` to `yuancon-key6` are the lit keys and `yuancon-positive` and `yuancon-negative`
+  are the arrows of the turntable directions. Commit them. After a change, copy all the files to
+  `src/input/retro-yuancon/` in the core repository; its test `scripts/retro-icons.test.mjs`
+  checks the names and sizes.
 - `images/devices/<name>-<W>x<H>.png`: the frames of the device pictures at 1x, 1.5x and 2x. W
   and H are the frame size in pixels; the 1x frame has the CSS size. Commit them. Each name is an
   input device of the core repository. After a change, copy all the frames to
@@ -80,8 +91,11 @@ It writes:
 - `build/ui/`: `zoom-1.png` and `zoom-2.png` show the icon frames enlarged on the face color of
   the classic theme. `native.png` shows the icon frames at their size on the surfaces of the
   themes, enlarged two times. `controls-zoom.png` and `controls-native.png` show the controller
-  icons, and `pictures-zoom.png` and `pictures-native.png` show the pictures, in the same way. Git
-  ignores this folder.
+  icons, `yuancon-zoom.png` and `yuancon-native.png` the turntable icons, and `pictures-zoom.png`
+  and `pictures-native.png` the pictures, in the same way. `yuancon-picture-zoom.png` and
+  `yuancon-picture-native.png` show the YuanCon picture without layers, with the lit keys of one
+  row and the arrow of one turntable direction, and with the other row and direction; the native
+  sheet is not enlarged. Git ignores this folder.
 
 ## Files
 
@@ -95,6 +109,7 @@ In `src/wosdx_icons/`:
 - `pixelart.py`: pixel sets and the canvas that draws a part with its outline and bevel.
 - `ui_icons.py`: the drawing of each interface icon at each size.
 - `ui_controls.py`: the drawing of each controller icon at each size.
+- `ui_yuancon.py`: the drawing of the turntable icons and of the layers of the YuanCon picture.
 - `ui_pictures.py`: the drawing of each interface picture at each display scale.
 - `build_ui.py`: the command `build-ui`.
 
