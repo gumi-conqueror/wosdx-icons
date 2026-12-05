@@ -12,7 +12,9 @@ Requirements: Blender 5.3 and [uv](https://docs.astral.sh/uv/).
 The build finds Blender through the `BLENDER` environment variable, then `PATH`, then the default
 Windows install. It writes:
 
-- `app/icon/`: the icon files, `icon.ico` and `icon-<N>.png`. Commit them.
+- `app/icon/`: the icon files, `icon.ico` and `icon-<N>.png`. Commit them. The core repository
+  uses `icon.ico`, `icon-16.png`, `icon-24.png`, `icon-32.png` and `icon-128.png` as the retro
+  icon in `src-tauri/icons/retro/`. After a change, copy these files there.
 - `build/app/`: textures, renders, Blender logs, and `sheet.png`, which shows each size on white,
   classic desktop blue and dark gray. Git ignores this folder.
 
