@@ -1,44 +1,52 @@
 # The retro interface icons and pictures. `build-ui` writes images/icons/<name>-<N>.png for
-# N = 16, 24 and 32, the frames of the pictures of ui_pictures.py, and the preview sheets in
-# build/ui/.
+# N = 16, 24 and 32, images/controls/<name>-<N>.png for N = 24, 36 and 48, the frames of the
+# pictures of ui_pictures.py, and the preview sheets in build/ui/.
 from PIL import Image
 
-from . import BUILD, IMAGES, ui_icons, ui_pictures
+from . import BUILD, IMAGES, ui_controls, ui_icons, ui_pictures
 
 ICON = IMAGES / "icons"
+CONTROL = IMAGES / "controls"
 DEVICE = IMAGES / "devices"
 PICTURE = IMAGES / "pictures"
 WORK = BUILD / "ui"
 # Surfaces of the themes in the core repository (src/app/styles.css): classic face, light chrome,
 # dark chrome and the dark panel header.
 SURFACES = ((0xD4, 0xD0, 0xC8), (0xDC, 0xDE, 0xE3), (0x2B, 0x2D, 0x36), (0x3B, 0x3D, 0x48))
-ZOOM_CELL = 96
 GAP = 8
 
 
-def zoom_sheet(names, path):
-    """Each icon in a row: the 16, 24 and 32 pixel frames, each enlarged to 96 pixels."""
-    width = len(ui_icons.SIZES) * (ZOOM_CELL + GAP) + GAP
-    sheet = Image.new("RGBA", (width, len(names) * (ZOOM_CELL + GAP) + GAP), SURFACES[0] + (255,))
-    for row, name in enumerate(names):
-        for col, n in enumerate(ui_icons.SIZES):
-            img = Image.open(ICON / f"{name}-{n}.png")
-            big = img.resize((ZOOM_CELL, ZOOM_CELL), Image.NEAREST)
-            sheet.alpha_composite(big, (GAP + col * (ZOOM_CELL + GAP), GAP + row * (ZOOM_CELL + GAP)))
+def zoom_sheet(names, path, folder=ICON, sizes=ui_icons.SIZES, per_row=1):
+    """The frames of each icon side by side, each enlarged to three times the largest frame,
+    `per_row` icons in a row."""
+    cell = 3 * max(sizes)
+    group = len(sizes) * (cell + GAP) + GAP
+    rows = -(-len(names) // per_row)
+    sheet = Image.new("RGBA", (per_row * group, rows * (cell + GAP) + GAP), SURFACES[0] + (255,))
+    for i, name in enumerate(names):
+        row, column = divmod(i, per_row)
+        for j, n in enumerate(sizes):
+            big = Image.open(folder / f"{name}-{n}.png").resize((cell, cell), Image.NEAREST)
+            sheet.alpha_composite(big, (column * group + GAP + j * (cell + GAP),
+                                        GAP + row * (cell + GAP)))
     sheet.save(path)
 
 
-def native_sheet(names, path, scale=2):
-    """Each icon at its real size on each surface, then enlarged `scale` times."""
-    cell = 32 + 8
-    band = len(ui_icons.SIZES) * cell + 8
-    sheet = Image.new("RGBA", (len(SURFACES) * band, len(names) * cell + 8), (255, 255, 255, 255))
+def native_sheet(names, path, folder=ICON, sizes=ui_icons.SIZES, per_row=1, scale=2):
+    """The frames of each icon at their size on each surface, `per_row` icons in a row, then
+    the sheet enlarged `scale` times."""
+    cell = max(sizes) + 8
+    band = per_row * len(sizes) * cell + 8
+    rows = -(-len(names) // per_row)
+    sheet = Image.new("RGBA", (len(SURFACES) * band, rows * cell + 8), (255, 255, 255, 255))
     for s, color in enumerate(SURFACES):
         sheet.paste(color + (255,), (s * band, 0, (s + 1) * band, sheet.height))
-        for row, name in enumerate(names):
-            for col, n in enumerate(ui_icons.SIZES):
-                img = Image.open(ICON / f"{name}-{n}.png")
-                sheet.alpha_composite(img, (s * band + 8 + col * cell, 8 + row * cell))
+        for i, name in enumerate(names):
+            row, column = divmod(i, per_row)
+            for j, n in enumerate(sizes):
+                img = Image.open(folder / f"{name}-{n}.png")
+                sheet.alpha_composite(img, (s * band + 8 + (column * len(sizes) + j) * cell,
+                                            8 + row * cell))
     sheet.resize((sheet.width * scale, sheet.height * scale), Image.NEAREST).save(path)
 
 
@@ -69,7 +77,7 @@ def picture_sheets(rows, zoom_path, native_path, high=192, scale=2):
 
 
 def main():
-    for folder in (ICON, DEVICE, PICTURE, WORK):
+    for folder in (ICON, CONTROL, DEVICE, PICTURE, WORK):
         folder.mkdir(parents=True, exist_ok=True)
     names = list(ui_icons.ICONS)
     for name in names:
@@ -79,6 +87,12 @@ def main():
     zoom_sheet(names[:half], WORK / "zoom-1.png")
     zoom_sheet(names[half:], WORK / "zoom-2.png")
     native_sheet(names, WORK / "native.png")
+    controls = list(ui_controls.CONTROLS)
+    for name in controls:
+        for n in ui_controls.SIZES:
+            ui_controls.draw(name, n).save(CONTROL / f"{name}-{n}.png")
+    zoom_sheet(controls, WORK / "controls-zoom.png", CONTROL, ui_controls.SIZES, per_row=4)
+    native_sheet(controls, WORK / "controls-native.png", CONTROL, ui_controls.SIZES, per_row=2)
     # The device pictures have a width and a height in their names; the other pictures are square.
     rows = []
     for name, picture in ui_pictures.DEVICES.items():
@@ -90,4 +104,5 @@ def main():
         for frame in rows[-1]:
             frame.save(PICTURE / f"{name}-{frame.width}.png")
     picture_sheets(rows, WORK / "pictures-zoom.png", WORK / "pictures-native.png")
-    print("wrote", len(names), "icons and", len(rows), "pictures to", IMAGES)
+    print("wrote", len(names), "icons,", len(controls), "controller icons and", len(rows),
+          "pictures to", IMAGES)

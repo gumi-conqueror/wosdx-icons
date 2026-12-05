@@ -8,6 +8,9 @@ The retro icons of [woslicer-dx](https://github.com/gumi-conqueror/woslicer-dx):
   shows it where no audio is loaded.
 - The interface icons: pixel art that a script draws in the colors of the app icon. The core
   repository shows them in place of its line icons while the retro icon is on.
+- The controller icons: pixel art of each button and stick motion of an Xbox style controller,
+  seen from above the front. The core repository shows them in place of its controller icons
+  while the retro icon is on.
 - The interface pictures: larger pixel art in the same style. The game controller and the YuanCon
   of the status bar are seen from above the front, so that their depth shows. The warning is the
   warning of the message boxes.
@@ -61,6 +64,11 @@ It writes:
   2x frames of a 16 CSS pixel icon. Commit them. Each name is the name of an icon in
   `src/ui/AppIcon.vue` of the core repository. After a change, copy all the frames to
   `src/ui/retro-icons/` there; its test `scripts/retro-icons.test.mjs` checks the names and sizes.
+- `images/controls/<name>-<N>.png`: the frames of each controller icon for N = 24, 36 and 48, the
+  1x, 1.5x and 2x frames of a 24 CSS pixel icon. Commit them. Each name is a control of
+  `src/input/gamepad.ts` in the core repository. After a change, copy all the frames to
+  `src/input/retro-controls/` there; its test `scripts/retro-icons.test.mjs` checks the names and
+  sizes.
 - `images/devices/<name>-<W>x<H>.png`: the frames of the device pictures at 1x, 1.5x and 2x. W
   and H are the frame size in pixels; the 1x frame has the CSS size. Commit them. Each name is an
   input device of the core repository. After a change, copy all the frames to
@@ -71,8 +79,9 @@ It writes:
   `src/ui/retro-pictures/` in the core repository.
 - `build/ui/`: `zoom-1.png` and `zoom-2.png` show the icon frames enlarged on the face color of
   the classic theme. `native.png` shows the icon frames at their size on the surfaces of the
-  themes, enlarged two times. `pictures-zoom.png` and `pictures-native.png` show the pictures in
-  the same way. Git ignores this folder.
+  themes, enlarged two times. `controls-zoom.png` and `controls-native.png` show the controller
+  icons, and `pictures-zoom.png` and `pictures-native.png` show the pictures, in the same way. Git
+  ignores this folder.
 
 ## Files
 
@@ -85,6 +94,7 @@ In `src/wosdx_icons/`:
 - `build_app.py`: the commands `build-app` and `open-scene`.
 - `pixelart.py`: pixel sets and the canvas that draws a part with its outline and bevel.
 - `ui_icons.py`: the drawing of each interface icon at each size.
+- `ui_controls.py`: the drawing of each controller icon at each size.
 - `ui_pictures.py`: the drawing of each interface picture at each display scale.
 - `build_ui.py`: the command `build-ui`.
 
