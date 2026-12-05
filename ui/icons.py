@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
 import brand  # noqa: E402
-from pixelart import (WHITE, Canvas, Tone, disc, ellipse, hex_color, line, mix, polygon,  # noqa: E402
+from pixelart import (BLACK, WHITE, Canvas, Tone, disc, ellipse, hex_color, line, mix, polygon,  # noqa: E402
                       rect, round_rect, thick, triangle_right)
 
 SIZES = (16, 24, 32)
@@ -242,6 +242,115 @@ def notes(c):
     c.part(heads[0] | heads[1] | stems | beam, BLUE)
 
 
+def bitmap(art, x0, y0):
+    """The pixels of each character of a drawing in text, with its top-left pixel at (x0, y0).
+    A dot is an empty pixel."""
+    out = {}
+    for y, row in enumerate(art.strip().split()):
+        for x, char in enumerate(row):
+            if char != ".":
+                out.setdefault(char, set()).add((x0 + x, y0 + y))
+    return out
+
+
+# The arrow of the pointer: X is the outline, W the fill. The 32 pixel arrow is the arrow of
+# the classic Windows pointer.
+HELP_ARROW = {
+    16: """
+        X......
+        XX.....
+        XWX....
+        XWWX...
+        XWWWX..
+        XWWWWX.
+        XWWWWWX
+        XWWWXXX
+        XWXWWX.
+        XX.XWWX
+        X...XX.
+    """,
+    24: """
+        X........
+        XX.......
+        XWX......
+        XWWX.....
+        XWWWX....
+        XWWWWX...
+        XWWWWWX..
+        XWWWWWWX.
+        XWWWWXXXX
+        XWWXWWX..
+        XWXXWWX..
+        XX..XWWX.
+        X...XWWX.
+        .....XX..
+    """,
+    32: """
+        X...........
+        XX..........
+        XWX.........
+        XWWX........
+        XWWWX.......
+        XWWWWX......
+        XWWWWWX.....
+        XWWWWWWX....
+        XWWWWWWWX...
+        XWWWWWWWWX..
+        XWWWWWWWWWX.
+        XWWWWWWXXXXX
+        XWWWXWWX....
+        XWWXXWWX....
+        XWX..XWWX...
+        XX...XWWX...
+        X.....XWWX..
+        ......XWWX..
+        .......XX...
+    """,
+}
+HELP_MARK = {
+    16: """
+        XX.
+        ..X
+        .X.
+        ...
+        .X.
+    """,
+    24: """
+        .XXX.
+        X...X
+        ....X
+        ...X.
+        ..X..
+        .....
+        ..X..
+    """,
+    32: """
+        .XXXX.
+        XX..XX
+        XX..XX
+        ....XX
+        ...XX.
+        ..XX..
+        ..XX..
+        ......
+        ..XX..
+        ..XX..
+    """,
+}
+
+
+def help_pointer(c):
+    """Context help, as the "What's This?" pointer of classic Windows: the arrow and a question
+    mark on a blue ball."""
+    n = c.n
+    cx, cy, r = pick(n, (11.5, 4.5, 3.5), (17.5, 7.5, 5.6), (23, 10, 8.2))
+    c.part(disc(cx, cy, r), BLUE)
+    c.put(bitmap(HELP_MARK[n], *pick(n, (10, 2), (15, 4), (20, 5)))["X"], WHITE)
+    arrow = bitmap(HELP_ARROW[n], *pick(n, (0, 5), (1, 9), (1, 12)))
+    c.put(arrow["X"], BLACK)
+    c.put(arrow["W"], WHITE)
+
+
 ICONS = {
     "record": record,
     "play": play,
@@ -255,6 +364,7 @@ ICONS = {
     "detect": detect,
     "output": output,
     "notes": notes,
+    "help": help_pointer,
 }
 
 
