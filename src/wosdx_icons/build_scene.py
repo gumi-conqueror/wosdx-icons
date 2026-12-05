@@ -6,6 +6,7 @@
 #   With --px N: the N pixel icon (N in BODY_PX). The screen edges fall on pixel edges, so each
 #   pixel of build/app/screen_<N>px.png becomes exactly one icon pixel.
 #   With --empty also: the empty device, with build/app/screen_<N>px_empty.png.
+#   With --gui, and without -b: no render. The Blender window shows the scene, to read the code.
 import math
 import os
 import sys
@@ -40,6 +41,7 @@ def flag(name):
 
 PX = take("--px", 0)
 EMPTY = "_empty" if flag("--empty") else ""
+GUI = flag("--gui")
 RES = PX or take("--res", 2048)
 SAMPLES = take("--samples", 1024 if PX else 256)
 OUT = os.path.abspath(argv[0]) if argv else str(WORK / f"render_{PX or 'large'}{EMPTY}.png")
@@ -353,6 +355,15 @@ scene.render.image_settings.color_mode = "RGBA"
 scene.view_settings.view_transform = "Standard"
 scene.view_settings.look = "None"
 scene.render.filepath = OUT
-os.makedirs(os.path.dirname(OUT), exist_ok=True)
-bpy.ops.render.render(write_still=True)
-print("RENDER_DONE", OUT)
+if GUI:  # A view only: no splash screen, no save prompt, the camera view with the render engine.
+    view = bpy.context.preferences.view
+    view.show_splash = view.use_save_prompt = False  # --factory-startup saves no preferences.
+    for window in bpy.context.window_manager.windows:
+        for area in window.screen.areas:
+            if area.type == "VIEW_3D":
+                area.spaces.active.region_3d.view_perspective = "CAMERA"
+                area.spaces.active.shading.type = "RENDERED"
+else:
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    bpy.ops.render.render(write_still=True)
+    print("RENDER_DONE", OUT)

@@ -34,6 +34,18 @@ Windows install. It writes:
 Each build renders all sizes again. The renders can differ from the committed files by a few
 color steps. Keep the committed files if the change has no other reason.
 
+## View the scene in Blender
+
+    uv run open-scene [--px N [--empty]]
+
+The Blender window shows the scene that `build_scene.py` makes, to help read the code. It opens in
+the camera view with the render engine, and F12 renders the image of `build-app`. The scene is for
+viewing only: Blender does not ask to save it, and the command changes no file in `images/`.
+
+- Without `--px`: the scene of the large sizes.
+- With `--px N`: the scene of the N pixel icon, for N = 16, 24, 32, 48 or 64.
+- With `--empty` also: the empty device, for N = 32, 48 or 64.
+
 ## Build the interface icons
 
 Requirements: uv.
@@ -58,7 +70,7 @@ In `src/wosdx_icons/`:
 - `gen_screen.py`: the screen textures, also the flat line of the empty device.
 - `build_scene.py`: the Blender scene. Blender runs this file with its own Python.
 - `pack_icons.py`: the icon files and the pictures. `preview_sheet.py`: the comparison sheet.
-- `build_app.py`: the command `build-app`.
+- `build_app.py`: the commands `build-app` and `open-scene`.
 - `pixelart.py`: pixel sets and the canvas that draws a part with its outline and bevel.
 - `ui_icons.py`: the drawing of each interface icon at each size.
 - `build_ui.py`: the command `build-ui`.

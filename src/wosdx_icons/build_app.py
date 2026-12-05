@@ -1,5 +1,6 @@
 # The app icon. `build-app` makes the screen textures, renders the scene in Blender and writes the
-# icon files, the pictures of the empty device and the preview sheet.
+# icon files, the pictures of the empty device and the preview sheet. `open-scene` shows the scene
+# in the Blender window instead, for viewing only.
 # Blender comes from the BLENDER environment variable, then PATH, then the default Windows install
 # of Blender 5.3.
 import os
@@ -17,12 +18,13 @@ SCENE = Path(__file__).with_name("build_scene.py")
 WINDOWS_DEFAULT = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 
 
-def blender(args, **kwargs):
+def blender(args, background=True, **kwargs):
     """Run the scene script in Blender with `args` and return the exit code."""
     path = os.environ.get("BLENDER") or shutil.which("blender") or WINDOWS_DEFAULT
     if not shutil.which(path):
         sys.exit(f"Blender not found at {path}. Set BLENDER to the Blender executable.")
-    command = [path, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(SCENE), "--", *args]
+    command = [path, *(["-b"] if background else []), "--factory-startup", "--python-exit-code", "1",
+               "-P", str(SCENE), "--", *args]
     return subprocess.run(command, **kwargs).returncode
 
 
@@ -44,3 +46,8 @@ def main():
     pack_icons.main(WORK, ICON, PICTURE)
     preview_sheet.main(ICON, WORK / "sheet.png")
 
+
+def open_scene():
+    """open-scene [--px N [--empty]]: the scene of build-app in the Blender window."""
+    gen_screen.main(WORK)
+    sys.exit(blender(["--gui", *sys.argv[1:]], background=False))
