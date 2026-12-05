@@ -1,14 +1,17 @@
 # The retro interface icons and pictures. `build-ui` writes images/icons/<name>-<N>.png for
 # N = 16, 24 and 32, images/controls/<name>-<N>.png for N = 24, 36 and 48, the YuanCon images of
-# ui_yuancon.py in images/yuancon/, the frames of the pictures of ui_pictures.py, and the preview
+# ui_yuancon.py in images/yuancon/, the mouse icons and the key cap frames of ui_mouse.py in
+# images/mouse/ and images/keycap/, the frames of the pictures of ui_pictures.py, and the preview
 # sheets in build/ui/.
 from PIL import Image
 
-from . import BUILD, IMAGES, ui_controls, ui_icons, ui_pictures, ui_yuancon
+from . import BUILD, IMAGES, ui_controls, ui_icons, ui_mouse, ui_pictures, ui_yuancon
 
 ICON = IMAGES / "icons"
 CONTROL = IMAGES / "controls"
 YUANCON = IMAGES / "yuancon"
+MOUSE = IMAGES / "mouse"
+KEYCAP = IMAGES / "keycap"
 DEVICE = IMAGES / "devices"
 PICTURE = IMAGES / "pictures"
 WORK = BUILD / "ui"
@@ -78,8 +81,26 @@ def picture_sheets(rows, zoom_path, native_path, high=192, scale=2):
     native.resize((native.width * scale, native.height * scale), Image.NEAREST).save(native_path)
 
 
+def key_sample(scale, width=32, height=24):
+    """A key of width x height CSS pixels at a display scale, with the key cap frame stretched as
+    a CSS border image stretches it."""
+    frame = ui_mouse.keycap(scale)
+    t, b = round(2 * scale), round(4 * scale)
+    w, h = round(width * scale), round(height * scale)
+    key = Image.new("RGBA", (w, h))
+    columns = (((0, t), (0, t)), ((t, frame.width - t), (t, w - t)),
+               ((frame.width - t, frame.width), (w - t, w)))
+    rows = (((0, t), (0, t)), ((t, frame.height - b), (t, h - b)),
+            ((frame.height - b, frame.height), (h - b, h)))
+    for (sx0, sx1), (tx0, tx1) in columns:
+        for (sy0, sy1), (ty0, ty1) in rows:
+            piece = frame.crop((sx0, sy0, sx1, sy1)).resize((tx1 - tx0, ty1 - ty0), Image.NEAREST)
+            key.alpha_composite(piece, (tx0, ty0))
+    return key
+
+
 def main():
-    for folder in (ICON, CONTROL, YUANCON, DEVICE, PICTURE, WORK):
+    for folder in (ICON, CONTROL, YUANCON, MOUSE, KEYCAP, DEVICE, PICTURE, WORK):
         folder.mkdir(parents=True, exist_ok=True)
     names = list(ui_icons.ICONS)
     for name in names:
@@ -118,6 +139,18 @@ def main():
             stack.append(frame)
     picture_sheets(stacks, WORK / "yuancon-picture-zoom.png", WORK / "yuancon-picture-native.png",
                    high=384, scale=1)
+    # The mouse icons and the key cap frames have a width and a height in their names. The sheets
+    # show the mouse icons, then a key of 32 x 24 CSS pixels with the key cap frame.
+    mice = []
+    for name in ui_mouse.MICE:
+        mice.append([ui_mouse.draw(name, n) for n in ui_mouse.SIZES])
+        for frame in mice[-1]:
+            frame.save(MOUSE / f"{name}-{frame.width}x{frame.height}.png")
+    for scale in ui_pictures.SCALES:
+        frame = ui_mouse.keycap(scale)
+        frame.save(KEYCAP / f"keycap-{frame.width}x{frame.height}.png")
+    picture_sheets(mice + [[key_sample(scale) for scale in ui_pictures.SCALES]],
+                   WORK / "mouse-zoom.png", WORK / "mouse-native.png", high=144)
     # The device pictures have a width and a height in their names; the other pictures are square.
     rows = []
     for name, picture in ui_pictures.DEVICES.items():
@@ -130,4 +163,5 @@ def main():
             frame.save(PICTURE / f"{name}-{frame.width}.png")
     picture_sheets(rows, WORK / "pictures-zoom.png", WORK / "pictures-native.png")
     print("wrote", len(names), "icons,", len(controls), "controller icons,",
-          len(turntables) + len(layers), "YuanCon images and", len(rows), "pictures to", IMAGES)
+          len(turntables) + len(layers), "YuanCon images,", len(mice), "mouse icons, the key cap and",
+          len(rows), "pictures to", IMAGES)

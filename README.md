@@ -14,9 +14,13 @@ The retro icons of [woslicer-dx](https://github.com/gumi-conqueror/woslicer-dx):
 - The YuanCon icons: the turntable with the arrow of each turntable direction, and the YuanCon
   with its seven numbered keys, in layers that light up the keys. The core repository shows them
   in place of its YuanCon drawings while the retro icon is on.
-- The interface pictures: larger pixel art in the same style. The game controller and the YuanCon
-  of the status bar are seen from above the front, so that their depth shows. The warning is the
-  warning of the message boxes.
+- The mouse icons: pixel art of each mouse gesture of the input hints, a beige mouse with the
+  pressed button or the wheel lit and the mark of the gesture beside it. The key cap: the frame of
+  a beige key for a CSS border image. The core repository shows them in place of its mouse
+  drawings and its key labels while the retro icon is on.
+- The interface pictures: larger pixel art in the same style. The game controller, the YuanCon,
+  and the keyboard with its mouse of the status bar are seen from above the front, so that their
+  depth shows. The warning is the warning of the message boxes.
 
 The images are in `images/`. The Python package in `src/wosdx_icons/` makes them. Its commands
 run with [uv](https://docs.astral.sh/uv/).
@@ -80,6 +84,14 @@ It writes:
   are the arrows of the turntable directions. Commit them. After a change, copy all the files to
   `src/input/retro-yuancon/` in the core repository; its test `scripts/retro-icons.test.mjs`
   checks the names and sizes.
+- `images/mouse/<name>-<W>x<H>.png`: the frames of each mouse icon at 1x, 1.5x and 2x, for a
+  32 x 24 CSS pixel icon. Each name is a mouse gesture of `src/ui/mouse.ts` in the core repository:
+  `<button>-<action>` or `wheel`. Commit them. After a change, copy all the frames to
+  `src/ui/retro-mouse/` there; its test `scripts/retro-icons.test.mjs` checks the names and sizes.
+- `images/keycap/keycap-<W>x<H>.png`: the key cap frame at 1x, 1.5x and 2x. The borders are 2 CSS
+  pixels at the top, the left and the right, and 4 CSS pixels at the bottom; one pixel in the
+  middle is the top face. Commit them. After a change, copy them to `src/input/retro-keycap/` in
+  the core repository; its test `scripts/retro-icons.test.mjs` checks the sizes.
 - `images/devices/<name>-<W>x<H>.png`: the frames of the device pictures at 1x, 1.5x and 2x. W
   and H are the frame size in pixels; the 1x frame has the CSS size. Commit them. Each name is an
   input device of the core repository. After a change, copy all the frames to
@@ -91,7 +103,8 @@ It writes:
 - `build/ui/`: `zoom-1.png` and `zoom-2.png` show the icon frames enlarged on the face color of
   the classic theme. `native.png` shows the icon frames at their size on the surfaces of the
   themes, enlarged two times. `controls-zoom.png` and `controls-native.png` show the controller
-  icons, `yuancon-zoom.png` and `yuancon-native.png` the turntable icons, and `pictures-zoom.png`
+  icons, `yuancon-zoom.png` and `yuancon-native.png` the turntable icons, `mouse-zoom.png` and
+  `mouse-native.png` the mouse icons and a key with the key cap frame, and `pictures-zoom.png`
   and `pictures-native.png` the pictures, in the same way. `yuancon-picture-zoom.png` and
   `yuancon-picture-native.png` show the YuanCon picture without layers, with the lit keys of one
   row and the arrow of one turntable direction, and with the other row and direction; the native
@@ -110,6 +123,7 @@ In `src/wosdx_icons/`:
 - `ui_icons.py`: the drawing of each interface icon at each size.
 - `ui_controls.py`: the drawing of each controller icon at each size.
 - `ui_yuancon.py`: the drawing of the turntable icons and of the layers of the YuanCon picture.
+- `ui_mouse.py`: the drawing of each mouse icon at each size and of the key cap frame.
 - `ui_pictures.py`: the drawing of each interface picture at each display scale.
 - `build_ui.py`: the command `build-ui`.
 
