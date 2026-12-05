@@ -34,6 +34,12 @@ def mix(a, b, t):
 
 ZERO_LINE = mix(NAVY, TEAL, 0.27)  # The faint zero line, as on the large screen.
 
+# The empty device: the pixel icon with a screen that shows only a flat line, no audio. Core
+# shows it as a 32 CSS pixel picture where no audio is loaded; these are its 1x, 1.5x and 2x
+# frames.
+EMPTY_SIZES = (32, 48, 64)
+EMPTY_LINE = mix(NAVY, TEAL, 0.6)
+
 
 def pixel_columns(spec):
     """Return the screen columns as (first column, width, height, color), and the screen width."""

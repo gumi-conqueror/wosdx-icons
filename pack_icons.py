@@ -1,7 +1,9 @@
 # Make the icon files from the renders. The large sizes are scaled down from the large render;
 # the pixel sizes (brand.PIXEL) are the pixel-aligned renders. Sizes with room get a soft shadow.
-# Usage: python pack_icons.py [render folder] [output folder]
-#   The render folder must contain render_large.png and render_<N>.png from app/build_scene.py.
+# The pictures of the empty device (brand.EMPTY_SIZES) are made in the same way.
+# Usage: python pack_icons.py [render folder] [icon folder] [picture folder]
+#   The render folder must contain render_large.png, render_<N>.png and render_<N>_empty.png
+#   from app/build_scene.py.
 import os
 import sys
 
@@ -55,15 +57,15 @@ def large(src, n):
     return shadow(canvas, max(1, round(n * 0.012)), max(1, round(n * 0.022)), n * 0.018, 0.35)
 
 
-def pixel(src_dir, n):
-    im = outline(Image.open(os.path.join(src_dir, f"render_{n}.png")).convert("RGBA"))
+def pixel(src_dir, n, variant=""):
+    im = outline(Image.open(os.path.join(src_dir, f"render_{n}{variant}.png")).convert("RGBA"))
     if n not in PIXEL_SHADOW:
         return im
     offset, blur, opacity = PIXEL_SHADOW[n]
     return shadow(im, offset, offset, blur, opacity)
 
 
-def main(src_dir, out_dir):
+def main(src_dir, out_dir, picture_dir):
     os.makedirs(out_dir, exist_ok=True)
     src = Image.open(os.path.join(src_dir, "render_large.png")).convert("RGBA")
     icons = {n: large(src, n) for n in LARGE}
@@ -73,8 +75,13 @@ def main(src_dir, out_dir):
     icons[ICO[0]].save(os.path.join(out_dir, "icon.ico"), sizes=[(n, n) for n in ICO],
                        append_images=[icons[n] for n in ICO[1:]])
     print("icons", out_dir, sorted(icons))
+    os.makedirs(picture_dir, exist_ok=True)
+    for n in brand.EMPTY_SIZES:
+        pixel(src_dir, n, "_empty").save(os.path.join(picture_dir, f"empty-{n}.png"))
+    print("pictures", picture_dir, brand.EMPTY_SIZES)
 
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "build", "app"),
-         sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "app", "icon"))
+         sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "app", "icon"),
+         sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, "app", "picture"))

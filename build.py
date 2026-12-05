@@ -2,7 +2,8 @@
 # requires-python = ">=3.10"
 # dependencies = ["pillow"]
 # ///
-# Rebuild the app icon: screen textures, Blender renders, icon files and the preview sheet.
+# Rebuild the app icon: screen textures, Blender renders, icon files, the pictures of the empty
+# device and the preview sheet.
 # Usage: uv run build.py
 #   Blender comes from the BLENDER environment variable, then PATH, then the default Windows
 #   install of Blender 5.3. Blender logs go to build/app/blender-*.log.
@@ -14,6 +15,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build", "app")
 ICON = os.path.join(HERE, "app", "icon")
+PICTURE = os.path.join(HERE, "app", "picture")
 WINDOWS_DEFAULT = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 
 
@@ -46,7 +48,9 @@ def main():
     render("large")
     for n in brand.PIXEL:
         render(str(n), "--px", str(n))
-    pack_icons.main(BUILD, ICON)
+    for n in brand.EMPTY_SIZES:
+        render(f"{n}-empty", "--px", str(n), "--empty")
+    pack_icons.main(BUILD, ICON, PICTURE)
     preview_sheet.main(ICON, os.path.join(BUILD, "sheet.png"))
 
 

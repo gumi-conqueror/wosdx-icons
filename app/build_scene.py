@@ -1,10 +1,11 @@
 # The woslicer app icon in a retro skeuomorphic style: a waveform device with a plastic shell in
 # the face color of the classic theme and a dark navy screen that shows the brand waveform.
 # Usage (from the repository root):
-#   blender -b --factory-startup -P app/build_scene.py -- [--px N] [--res N] [--samples N] [out.png]
+#   blender -b --factory-startup -P app/build_scene.py -- [--px N [--empty]] [--res N] [--samples N] [out.png]
 #   Without --px: the large render, 2048 pixels by default, with build/app/screen.png.
 #   With --px N: the N pixel icon (N in BODY_PX). The screen edges fall on pixel edges, so each
 #   pixel of build/app/screen_<N>px.png becomes exactly one icon pixel.
+#   With --empty also: the empty device, with build/app/screen_<N>px_empty.png.
 import math
 import os
 import sys
@@ -31,9 +32,12 @@ def take(flag, default):
 
 
 PX = take("--px", 0)
+EMPTY = "_empty" if "--empty" in argv else ""
+if EMPTY:
+    argv.remove("--empty")
 RES = PX or take("--res", 2048)
 SAMPLES = take("--samples", 1024 if PX else 256)
-OUT = os.path.abspath(argv[0]) if argv else os.path.join(BUILD, f"render_{PX or 'large'}.png")
+OUT = os.path.abspath(argv[0]) if argv else os.path.join(BUILD, f"render_{PX or 'large'}{EMPTY}.png")
 ELEV = math.radians(14)  # The camera looks down a little, so the top of the shell shows.
 GLASS_W = 1.60  # Width of the screen glass: the world scale that all sizes share.
 
@@ -116,7 +120,7 @@ M = dict(
 )
 screen, b = material("screen")
 tex = screen.node_tree.nodes.new("ShaderNodeTexImage")
-tex.image = bpy.data.images.load(os.path.join(BUILD, f"screen_{PX}px.png" if PX else "screen.png"))
+tex.image = bpy.data.images.load(os.path.join(BUILD, f"screen_{PX}px{EMPTY}.png" if PX else "screen.png"))
 tex.interpolation = "Closest" if PX else "Cubic"
 b.inputs["Base Color"].default_value = (0, 0, 0, 1)
 screen.node_tree.links.new(tex.outputs["Color"], b.inputs["Emission Color"])

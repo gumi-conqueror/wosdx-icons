@@ -4,6 +4,7 @@
 #   screen.png        For the large sizes, 1024 x 768: grid, zero line, glow and a glass glare.
 #   screen_<N>px.png  For the N pixel icons (N in brand.PIXEL), drawn pixel by pixel: one texture
 #                     pixel becomes one icon pixel.
+#   screen_<N>px_empty.png  For the empty device (N in brand.EMPTY_SIZES): only a flat line.
 import os
 import sys
 
@@ -92,11 +93,22 @@ def pixel_screen(spec):
     return img
 
 
+def empty_screen(spec):
+    """The screen of the empty device: a flat line across the middle row."""
+    _, width = brand.pixel_columns(spec)
+    rows = spec["rows"]
+    img = Image.new("RGB", (width, rows), brand.NAVY)
+    ImageDraw.Draw(img).line([(0, rows // 2), (width - 1, rows // 2)], fill=brand.EMPTY_LINE)
+    return img
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     large_screen().save(os.path.join(out, "screen.png"))
     for n, spec in brand.PIXEL.items():
         pixel_screen(spec).save(os.path.join(out, f"screen_{n}px.png"))
+    for n in brand.EMPTY_SIZES:
+        empty_screen(brand.PIXEL[n]).save(os.path.join(out, f"screen_{n}px_empty.png"))
     print("screens", out)
 
 
