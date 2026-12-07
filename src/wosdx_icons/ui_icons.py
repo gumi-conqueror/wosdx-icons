@@ -204,6 +204,30 @@ def output(c):
     c.part(head | stem, GREEN)
 
 
+def sliders(c):
+    """The processing of the slices: three faders on a mixer panel."""
+    n = c.n
+    x0, y0, x1, y1 = pick(n, (2, 2, 14, 13), (2, 3, 21, 20), (2, 4, 29, 27))
+    c.part(rect(x0, y0, x1, y1), BEIGE)
+    # Faders: (first slot column, slot width, step, top and bottom of the slots, cap width and
+    # height, the top of each cap).
+    first, slot, step, top, bottom, cap_w, cap_h, caps = pick(
+        n,
+        (4, 1, 4, 4, 11, 3, 2, (9, 3, 7)),
+        (6, 2, 5, 6, 17, 4, 3, (13, 5, 10)),
+        (8, 2, 7, 7, 24, 6, 4, (17, 7, 13)),
+    )
+    for i, cap_y in enumerate(caps):
+        x = first + i * step
+        c.put(rect(x, top, x + slot - 1, bottom), PLASTIC.line)
+        left = x - (cap_w - slot) // 2
+        c.part(rect(left, cap_y, left + cap_w - 1, cap_y + cap_h - 1), PLASTIC)
+        if n > 16:
+            # The index line across the cap.
+            mid = cap_y + cap_h // 2
+            c.put(rect(left, mid, left + cap_w - 1, mid), WHITE)
+
+
 def notes(c):
     """Two beamed eighth notes."""
     n = c.n
@@ -337,6 +361,7 @@ ICONS = {
     "cuts": cuts,
     "detect": detect,
     "output": output,
+    "sliders": sliders,
     "notes": notes,
     "help": help_pointer,
 }
