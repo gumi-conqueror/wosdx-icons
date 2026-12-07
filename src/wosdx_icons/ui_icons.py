@@ -33,9 +33,10 @@ def pick(n, small, medium, large):
     return {16: small, 24: medium, 32: large}[n]
 
 
-def sphere(c, pixels, cx, cy, r, tone, glint=True):
-    """Fill a round part with banded light from the top left, and draw its outline."""
-    c.part(pixels, tone, light=False, dark=False)
+def sphere(c, pixels, cx, cy, r, tone, glint=True, outline=4):
+    """Fill a round part with banded light from the top left, and draw its outline (none with
+    outline=0)."""
+    c.part(pixels, tone, outline=outline, light=False, dark=False)
     lx, ly, lz = -0.55, -0.6, 0.58
     for x, y in pixels:
         nx, ny = (x + 0.5 - cx) / r, (y + 0.5 - cy) / r

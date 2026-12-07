@@ -102,7 +102,8 @@ It writes:
   `src/ui/retro-pictures/` in the core repository.
 - `build/ui/`: `zoom-1.png` and `zoom-2.png` show the icon frames enlarged on the face color of
   the classic theme. `native.png` shows the icon frames at their size on the surfaces of the
-  themes, enlarged two times. `controls-zoom.png` and `controls-native.png` show the controller
+  themes, enlarged two times. `toolbar-zoom.png` and `toolbar-native.png` show the icons of the
+  toolbar commands in the same way. `controls-zoom.png` and `controls-native.png` show the controller
   icons, `yuancon-zoom.png` and `yuancon-native.png` the turntable icons, `mouse-zoom.png` and
   `mouse-native.png` the mouse icons and a key with the key cap frame, and `pictures-zoom.png`
   and `pictures-native.png` the pictures, in the same way. `yuancon-picture-zoom.png` and
@@ -121,6 +122,7 @@ In `src/wosdx_icons/`:
 - `build_app.py`: the commands `build-app` and `open-scene`.
 - `pixelart.py`: pixel sets and the canvas that draws a part with its outline and bevel.
 - `ui_icons.py`: the drawing of each interface icon at each size.
+- `ui_toolbar.py`: the drawing of each icon of the toolbar commands at each size.
 - `ui_controls.py`: the drawing of each controller icon at each size.
 - `ui_yuancon.py`: the drawing of the turntable icons and of the layers of the YuanCon picture.
 - `ui_mouse.py`: the drawing of each mouse icon at each size and of the key cap frame.

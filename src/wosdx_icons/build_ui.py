@@ -5,7 +5,7 @@
 # sheets in build/ui/.
 from PIL import Image
 
-from . import BUILD, IMAGES, ui_controls, ui_icons, ui_mouse, ui_pictures, ui_yuancon
+from . import BUILD, IMAGES, ui_controls, ui_icons, ui_mouse, ui_pictures, ui_toolbar, ui_yuancon
 
 ICON = IMAGES / "icons"
 CONTROL = IMAGES / "controls"
@@ -110,6 +110,15 @@ def main():
     zoom_sheet(names[:half], WORK / "zoom-1.png")
     zoom_sheet(names[half:], WORK / "zoom-2.png")
     native_sheet(names, WORK / "native.png")
+    # The icons of the toolbar commands go to the same folder, so their names are different.
+    tools = list(ui_toolbar.ICONS)
+    assert not set(tools) & set(names), "an icon name is used twice"
+    for name in tools:
+        for n in ui_icons.SIZES:
+            ui_toolbar.draw(name, n).save(ICON / f"{name}-{n}.png")
+    zoom_sheet(tools, WORK / "toolbar-zoom.png", per_row=2)
+    native_sheet(tools, WORK / "toolbar-native.png", per_row=2)
+    names += tools
     controls = list(ui_controls.CONTROLS)
     for name in controls:
         for n in ui_controls.SIZES:
