@@ -1,12 +1,13 @@
 # The woslicer app icon in a retro skeuomorphic style: a waveform device with a plastic shell in
 # the face color of the classic theme and a dark navy screen that shows the brand waveform.
 # Blender runs this file; build_app.py starts it:
-#   blender -b --factory-startup -P build_scene.py -- [--px N [--empty]] [--res N] [--samples N] [out.png]
-#   Without --px: the large render, 2048 pixels by default, with build/app/screen.png.
+#   blender -b --factory-startup -P build_scene.py -- [--px N [--empty] | --res N] [--samples N] [out.png]
+#   Without --px: the large render, --res pixels (2048 by default), with build/app/screen.png.
 #   With --px N: the N pixel icon (N in BODY_PX). The screen edges fall on pixel edges, so each
 #   pixel of build/app/screen_<N>px.png becomes exactly one icon pixel.
 #   With --empty also: the empty device, with build/app/screen_<N>px_empty.png.
 #   With --gui, and without -b: no render. The Blender window shows the scene, to read the code.
+import argparse
 import math
 import os
 import sys
@@ -20,31 +21,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # Blender has its 
 from wosdx_icons import BUILD, brand  # noqa: E402
 
 WORK = BUILD / "app"
-argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
-def take(flag, default):
-    if flag not in argv:
-        return default
-    i = argv.index(flag)
-    value = int(argv[i + 1])
-    del argv[i:i + 2]
-    return value
+def arguments():
+    """The arguments after `--` on the Blender command line, in any order."""
+    parser = argparse.ArgumentParser(prog="build_scene.py")
+    size = parser.add_mutually_exclusive_group()
+    size.add_argument("--px", type=int, default=0)
+    size.add_argument("--res", type=int, default=2048)
+    parser.add_argument("--empty", action="store_true")
+    parser.add_argument("--gui", action="store_true")
+    parser.add_argument("--samples", type=int)
+    parser.add_argument("out", nargs="?")
+    return parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 
 
-def flag(name):
-    if name not in argv:
-        return False
-    argv.remove(name)
-    return True
-
-
-PX = take("--px", 0)
-EMPTY = "_empty" if flag("--empty") else ""
-GUI = flag("--gui")
-RES = PX or take("--res", 2048)
-SAMPLES = take("--samples", 1024 if PX else 256)
-OUT = os.path.abspath(argv[0]) if argv else str(WORK / f"render_{PX or 'large'}{EMPTY}.png")
+ARGS = arguments()
+PX = ARGS.px
+EMPTY = "_empty" if ARGS.empty else ""
+GUI = ARGS.gui
+RES = PX or ARGS.res
+SAMPLES = ARGS.samples if ARGS.samples is not None else 1024 if PX else 256
+OUT = os.path.abspath(ARGS.out) if ARGS.out else str(WORK / f"render_{PX or 'large'}{EMPTY}.png")
 ELEV = math.radians(14)  # The camera looks down a little, so the top of the shell shows.
 GLASS_W = 1.60  # Width of the screen glass: the world scale that all sizes share.
 
