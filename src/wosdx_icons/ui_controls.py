@@ -9,7 +9,7 @@
 # repository. The marks are on the stick cap, around the L or R of the stick.
 import math
 
-from .pixelart import Canvas, Tone, disc, hex_color, polygon, rect
+from .pixelart import Canvas, Tone, disc, hex_color, polygon, rect, triangle_up
 from .ui_icons import AMBER, BLUE, GREEN, RED, bitmap, sphere
 
 SIZES = (24, 36, 48)
@@ -513,11 +513,6 @@ def turn(pixels, direction, n):
     return {(m - y, x) for x, y in pixels}
 
 
-def arrow_up(cx, y0, half):
-    """A filled arrow head that points up: 2 * half + 1 columns, half + 1 rows."""
-    return {(x, y0 + i) for i in range(half + 1) for x in range(cx - i, cx + i + 1)}
-
-
 def dpad(direction):
     def draw(c):
         n = c.n
@@ -533,7 +528,7 @@ def dpad(direction):
         c.put(arm, DARK.dark)
         head = pick(n, 2, 3, 4)
         tip = mid - reach + pick(n, 2, 3, 4)
-        c.put(turn(arrow_up(mid, tip, head), direction, n), MARK)
+        c.put(turn(triangle_up(mid, tip, head), direction, n), MARK)
         # The center: a shallow dimple.
         if n > 24:
             c.put(disc(mid + 0.5, mid + 0.5, pick(n, 0, 2.2, 3.2)), DARK.dark)
@@ -577,18 +572,32 @@ def ring(n, r, w, keep):
     return out
 
 
-def ring_arrow(clockwise, n):
-    """A circle arrow around the center, clockwise: its head is at the top and points right,
-    into the gap at the top right. Counterclockwise is its mirror image."""
-    r, w, half = pick(n, (6.0, 1.0, 2), (9.0, 2.0, 3), (12.0, 2.4, 4))
-    mid = MID[n]
-    out = ring(n, r, w, lambda a: a >= 60)
-    top = round(mid + 0.5 - r - 0.5)  # The row of the circle at the top.
-    out |= {(mid - 1 + i, y) for i in range(half + 1)
+def arc_arrow(cx, cy, r, w, half, clockwise, width, height):
+    """A circle arrow about (cx, cy) on a width x height canvas: radius r, stroke w and a head of
+    half + 1 columns. Clockwise, the arc runs from 60 degrees past the top around to the top, where
+    its head points right, into the gap. Counterclockwise is its mirror image."""
+    out = set()
+    for x in range(width):
+        for y in range(height):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            angle = math.degrees(math.atan2(dx, -dy)) % 360
+            if abs(math.hypot(dx, dy) - r) <= w / 2 and angle >= 60:
+                out.add((x, y))
+    top = math.floor(cy - r)  # The middle row of the arc at the top.
+    head_x = math.floor(cx - 0.5) - 1
+    out |= {(head_x + i, y) for i in range(half + 1)
             for y in range(top - half + i, top + half - i + 1)}
     if not clockwise:
-        out = {(2 * mid - x, y) for x, y in out}
+        out = {(round(2 * cx) - 1 - x, y) for x, y in out}
     return out
+
+
+def ring_arrow(clockwise, n):
+    """The circle arrow around the center of an n pixel icon: radius, stroke and head of its
+    frame size."""
+    center = MID[n] + 0.5
+    r, w, half = pick(n, (6.0, 1.0, 2), (9.0, 2.0, 3), (12.0, 2.4, 4))
+    return arc_arrow(center, center, r, w, half, clockwise, n, n)
 
 
 def stick(name, motion=None, direction=None):

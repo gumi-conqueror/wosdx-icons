@@ -124,6 +124,34 @@ KEY_BLACK = Tone(hex_color("#34373E"), light=hex_color("#5E636C"), dark=hex_colo
                  line=hex_color("#0C0D0F"))
 RAINBOW = (BANDS[0], hex_color("#5B8CFF"), brand.TEAL, brand.AMBER, BANDS[2])
 
+
+def yuancon_shell(c, x0, x1, top, side, bottom):
+    """The silver box of a YuanCon from column x0 to x1: its top face from row `top`, lit at the top
+    and left edges and dark at the right edge, then its front side from row `side` to row `bottom`,
+    lit at its first row and dark at its last row. All bounds are inclusive."""
+    c.part(rect(x0, top, x1, bottom), SILVER, light=False, dark=False)
+    face = rect(x0, top, x1, side - 1)
+    c.put(face, SILVER.base)
+    c.put({(x, y) for x, y in face if y == top or x == x0}, SILVER.light)
+    c.put({(x, y) for x, y in face if x == x1}, SILVER.dark)
+    front = rect(x0, side, x1, bottom)
+    c.put(front, FRONT.base)
+    c.put({(x, y) for x, y in front if y == side}, FRONT.light)
+    c.put({(x, y) for x, y in front if y == bottom}, FRONT.dark)
+
+
+def deck_rim(c, ring, cy):
+    """The metal rim of a YuanCon turntable, lit above its center row cy."""
+    c.put(ring, RIM.base)
+    c.put({(x, y) for x, y in ring if y + 0.5 < cy}, RIM.light)
+
+
+def rainbow(fraction):
+    """The color of the YuanCon LED strip at `fraction` of its length, from 0 to 1."""
+    t = fraction * (len(RAINBOW) - 1)
+    i = min(int(t), len(RAINBOW) - 2)
+    return mix(RAINBOW[i], RAINBOW[i + 1], t - i)
+
 # Pixel layouts of each frame. top, front: the rows of the top face and of the front side.
 # deck: the center and the radii of the turntable with its LED ring; rings: the widths of the
 # LED ring and of the metal rim. buttons: the four function buttons (first x, y, width, height,
@@ -143,24 +171,14 @@ def yuancon(c):
     p = YUANCON[c.height]
     small = c.height == 16
     (t0, t1), (f0, f1) = p["top"], p["front"]
-    right = c.n - 2
-    c.part(rect(1, t0, right, f1), SILVER, light=False, dark=False)
-    top = rect(1, t0, right, t1)
-    c.put(top, SILVER.base)
-    c.put({(x, y) for x, y in top if y == t0 or x == 1}, SILVER.light)
-    c.put({(x, y) for x, y in top if x == right}, SILVER.dark)
-    front = rect(1, f0, right, f1)
-    c.put(front, FRONT.base)
-    c.put({(x, y) for x, y in front if y == f0}, FRONT.light)
-    c.put({(x, y) for x, y in front if y == f1}, FRONT.dark)
+    assert f0 == t1 + 1, "the front side starts below the top face"
+    yuancon_shell(c, 1, c.n - 2, t0, f0, f1)
     # The turntable at an angle: the LED ring, the metal rim, then the black platter with its
     # white center.
     cx, cy, rx, ry = p["deck"]
     led, rim = p["rings"]
     c.put(ellipse(cx, cy, rx, ry), LED)
-    ring = ellipse(cx, cy, rx - led, ry - led)
-    c.put(ring, RIM.base)
-    c.put({(x, y) for x, y in ring if y + 0.5 < cy}, RIM.light)
+    deck_rim(c, ellipse(cx, cy, rx - led, ry - led), cy)
     platter = ellipse(cx, cy, rx - led - rim, ry - led - rim * 0.8)
     c.put(platter, PLATTER)
     if small:
@@ -181,9 +199,7 @@ def yuancon(c):
     if p["strip"]:
         x0, x1, y = p["strip"]
         for x in range(x0, x1 + 1):
-            t = (x - x0) / (x1 - x0) * (len(RAINBOW) - 1)
-            i = min(int(t), len(RAINBOW) - 2)
-            c.put({(x, y)}, mix(RAINBOW[i], RAINBOW[i + 1], t - i))
+            c.put({(x, y)}, rainbow((x - x0) / (x1 - x0)))
     # Each key shows its front side as its last row.
     for keys, (y0, y1), tone in ((range(3), (b0, b1), KEY_BLACK), (range(4), (w0, w1), KEY_WHITE)):
         for i in keys:

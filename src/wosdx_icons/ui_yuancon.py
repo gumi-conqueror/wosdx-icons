@@ -11,9 +11,9 @@
 import math
 
 from .pixelart import Canvas, Tone, disc, hex_color, mix, rect, round_rect
-from .ui_controls import DARK, INK, MARK, MID, SIZES, glyph, pick, ring
+from .ui_controls import DARK, INK, MARK, MID, SIZES, arc_arrow, glyph, pick, ring, ring_arrow
 from .ui_icons import AMBER
-from .ui_pictures import BED, FRONT, KEY_BLACK, KEY_WHITE, LED, RAINBOW, RIM, SCALES, SILVER
+from .ui_pictures import BED, KEY_BLACK, KEY_WHITE, LED, RIM, SCALES, deck_rim, rainbow, yuancon_shell
 
 # ---- Tones. ----
 PLATTER = Tone(hex_color("#23262B"), light=hex_color("#5A5F68"), dark=hex_color("#17191C"),
@@ -23,27 +23,6 @@ GLINT = hex_color("#454A53")
 LABEL = Tone(INK, light=hex_color("#FFFFFF"), dark=hex_color("#B9BDC4"), line=DARK.line)
 RIM_SIDE = Tone(RIM.dark, light=RIM.dark, dark=hex_color("#6B7078"), line=DARK.line)
 LIT = AMBER
-
-
-# ---- The arrow of a turntable direction. ----
-def arc_arrow(cx, cy, r, w, half, clockwise, width, height):
-    """A circle arrow about (cx, cy), as ring_arrow of ui_controls.py: clockwise, the arc runs
-    from 60 degrees past the top around to the top, where its head points right, into the gap.
-    Counterclockwise is its mirror image."""
-    out = set()
-    for x in range(width):
-        for y in range(height):
-            dx, dy = x + 0.5 - cx, y + 0.5 - cy
-            angle = math.degrees(math.atan2(dx, -dy)) % 360
-            if abs(math.hypot(dx, dy) - r) <= w / 2 and angle >= 60:
-                out.add((x, y))
-    top = math.floor(cy - r)  # The middle row of the arc at the top.
-    head_x = math.floor(cx - 0.5) - 1
-    out |= {(head_x + i, y) for i in range(half + 1)
-            for y in range(top - half + i, top + half - i + 1)}
-    if not clockwise:
-        out = {(round(2 * cx) - 1 - x, y) for x, y in out}
-    return out
 
 
 # ---- The turntable icons. ----
@@ -68,8 +47,7 @@ def turntable(clockwise):
         # The white center, then the arrow between the center and the edge.
         label = disc(cx, cy, pick(n, 2.9, 4.6, 6.8))
         c.part(label, LABEL, outline=0)
-        c.put(arc_arrow(cx, cy, *pick(n, (6.0, 1.0, 2), (9.0, 2.0, 3), (12.0, 2.4, 4)),
-                        clockwise, n, n), MARK)
+        c.put(ring_arrow(clockwise, n), MARK)
     return draw
 
 
@@ -374,24 +352,13 @@ def yuancon(c, scale, lit=frozenset(), turn=None):
         return rect(s(x0), s(y0), s(x1) - 1, s(y1) - 1)
 
     left, top, right, side, bottom = BODY
-    body = box(left, top, right, bottom)
-    c.part(body, SILVER, light=False, dark=False)
-    face = box(left, top, right, side)
-    c.put(face, SILVER.base)
-    c.put({(x, y) for x, y in face if y == s(top) or x == s(left)}, SILVER.light)
-    c.put({(x, y) for x, y in face if x == s(right) - 1}, SILVER.dark)
-    front = box(left, side, right, bottom)
-    c.put(front, FRONT.base)
-    c.put({(x, y) for x, y in front if y == s(side)}, FRONT.light)
-    c.put({(x, y) for x, y in front if y == s(bottom) - 1}, FRONT.dark)
+    yuancon_shell(c, s(left), s(right) - 1, s(top), s(side), s(bottom) - 1)
 
     # The turntable: the LED ring, the metal rim, the black platter and its white center.
     cx, cy, led, rim, platter, label = DECK
     cx, cy = cx * scale, cy * scale
     c.put(disc(cx, cy, led * scale), LED)
-    ring_px = disc(cx, cy, rim * scale)
-    c.put(ring_px, RIM.base)
-    c.put({(x, y) for x, y in ring_px if y + 0.5 < cy}, RIM.light)
+    deck_rim(c, disc(cx, cy, rim * scale), cy)
     record = disc(cx, cy, platter * scale)
     c.put(record, PLATTER.base)
     for radius in (9.4, 12.8, 16.2):
@@ -417,9 +384,7 @@ def yuancon(c, scale, lit=frozenset(), turn=None):
         c.part(box(x, by, x + bw, by + bh), KEY_WHITE, light=False)
     sx0, sx1, sy = STRIP
     for x in range(s(sx0), s(sx1)):
-        u = (x - s(sx0)) / (s(sx1) - 1 - s(sx0)) * (len(RAINBOW) - 1)
-        i = min(int(u), len(RAINBOW) - 2)
-        c.put(rect(x, s(sy), x, s(sy) + max(1, s(1)) - 1), mix(RAINBOW[i], RAINBOW[i + 1], u - i))
+        c.put(rect(x, s(sy), x, s(sy) + max(1, s(1)) - 1), rainbow((x - s(sx0)) / (s(sx1) - 1 - s(sx0))))
     width = KEY[0]
     for bit, (x, (y_top, y_side, y_bottom), tone) in enumerate(keys()):
         on = bit in lit
