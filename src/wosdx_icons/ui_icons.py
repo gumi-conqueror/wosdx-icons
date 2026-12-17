@@ -23,6 +23,8 @@ SCREEN = Tone(brand.NAVY, light=brand.NAVY, dark=brand.NAVY, line=hex_color("#0A
 AMBER = Tone(brand.AMBER, light=hex_color("#FFE3A6"), dark=hex_color("#C98A2A"),
              line=hex_color("#5E3A06"))
 GLASS = Tone(hex_color("#D3EEF5"), light=WHITE, dark=hex_color("#9CCAD8"), line=hex_color("#25404A"))
+STEEL = Tone(hex_color("#8C939E"), light=hex_color("#D5DAE1"), dark=hex_color("#5C626C"),
+             line=hex_color("#1A1C20"))
 HANDLE = Tone(hex_color("#4A3A2C"), light=hex_color("#8A6E52"), dark=hex_color("#2E2319"),
               line=hex_color("#120D08"))
 TEAL = brand.TEAL
@@ -171,10 +173,8 @@ def detect(c):
     c.part(thick(line(hx0, hy0, hx1 - width + 1, hy1 - width + 1), width), HANDLE)
     cx = cy = pick(n, 6.5, 9.5, 12.5)
     r = pick(n, 4.5, 6.5, 9)
-    rim = Tone(hex_color("#8C939E"), light=hex_color("#D5DAE1"), dark=hex_color("#5C626C"),
-               line=hex_color("#1A1C20"))
-    c.part(disc(cx, cy, r + pick(n, 0.9, 1.2, 1.6)), rim, light=False, dark=False)
-    sphere(c, disc(cx, cy, r + pick(n, 0.9, 1.2, 1.6)) - disc(cx, cy, r), cx, cy, r + 1, rim,
+    c.part(disc(cx, cy, r + pick(n, 0.9, 1.2, 1.6)), STEEL, light=False, dark=False)
+    sphere(c, disc(cx, cy, r + pick(n, 0.9, 1.2, 1.6)) - disc(cx, cy, r), cx, cy, r + 1, STEEL,
            glint=False)
     glass = disc(cx, cy, r)
     c.part(glass, GLASS, outline=0, light=False, dark=False)

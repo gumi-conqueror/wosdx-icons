@@ -7,10 +7,8 @@
 import math
 
 from .pixelart import BLACK, WHITE, Canvas, Tone, disc, hex_color, line, mirror_x, polygon, rect, thick
-from .ui_icons import AMBER, BEIGE, BLUE, GREEN, HANDLE, PLASTIC, RED, SCREEN, TEAL, pick, sphere
+from .ui_icons import AMBER, BEIGE, BLUE, GREEN, HANDLE, PLASTIC, RED, SCREEN, STEEL, TEAL, pick, sphere
 
-STEEL = Tone(hex_color("#8C939E"), light=hex_color("#D5DAE1"), dark=hex_color("#5C626C"),
-             line=hex_color("#1A1C20"))
 PAPER = Tone(hex_color("#F8F7F3"), light=WHITE, dark=hex_color("#B4B0A5"), line=hex_color("#4E4A40"))
 INK = hex_color("#7C8AA5")  # The lines of text on paper.
 
